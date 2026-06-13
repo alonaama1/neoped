@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>נאופד-לרן | כלי למידה אינטראקטיבי</title>
+    <!-- Tailwind CSS לעיצוב נקי -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- גופנים -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <!-- אייקונים -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Assistant', 'Heebo', 'sans-serif'],
+                    },
+                    colors: {
+                        zen: {
+                            bg: '#F8FAFC',
+                            card: '#FFFFFF',
+                            primary: '#6366F1',
+                            success: '#10B981',
+                            error: '#EF4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .tab-pane { transition: opacity 0.3s ease; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- סרגל עליון -->
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-600 shadow-sm">
+                        <i class="fa-solid fa-book-medical text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-tight text-indigo-900">נאופד-לרן</h1>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">הכנה למבחן אמצע</p>
+                    </div>
+                </div>
+
+                <nav class="hidden md:flex space-x-reverse space-x-2">
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-indigo-50 text-indigo-600">
+                        <i class="fa-solid fa-chart-pie"></i> דשבורד
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-slate-600 hover:bg-slate-50">
+                        <i class="fa-solid fa-clipboard-question"></i> מבחנים
+                    </button>
+                    <button onclick="switchTab('flashcards')" id="tab-flashcards" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-slate-600 hover:bg-slate-50">
+                        <i class="fa-solid fa-clone"></i> כרטיסיות
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- סרגל תחתון (מובייל) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40 flex justify-around py-3">
+        <button onclick="switchTab('dashboard')" id="m-tab-dashboard" class="mobile-tab flex flex-col items-center text-indigo-600 gap-1 flex-1">
+            <i class="fa-solid fa-chart-pie text-lg"></i><span class="text-[10px] font-bold">דשבורד</span>
+        </button>
+        <button onclick="switchTab('quiz')" id="m-tab-quiz" class="mobile-tab flex flex-col items-center text-slate-400 gap-1 flex-1">
+            <i class="fa-solid fa-clipboard-question text-lg"></i><span class="text-[10px] font-bold">מבחנים</span>
+        </button>
+        <button onclick="switchTab('flashcards')" id="m-tab-flashcards" class="mobile-tab flex flex-col items-center text-slate-400 gap-1 flex-1">
+            <i class="fa-solid fa-clone text-lg"></i><span class="text-[10px] font-bold">כרטיסיות</span>
+        </button>
+    </div>
+
+    <!-- תוכן -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 mb-20 md:mb-8">
+
+        <!-- ==================== דשבורד ==================== -->
+        <section id="pane-dashboard" class="tab-pane block space-y-8 animate-fade-in">
+            <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">ברוכים הבאים למערכת הלמידה 🎯</h2>
+                    <p class="text-slate-500 text-sm mt-1">האתר מכיל מאגר שאלות מובנה ומורחב בנושאי נאונטולוגיה (פגות, דימות, נשימה וכו'). נתוני ההתקדמות נשמרים במכשירך.</p>
+                </div>
+                <div class="flex gap-3 w-full md:w-auto">
+                    <button onclick="switchTab('quiz')" class="flex-1 bg-indigo-600 text-white text-sm font-semibold px-6 py-3 rounded-xl hover:bg-indigo-700 shadow-md">התחל מבחן</button>
+                    <button onclick="switchTab('flashcards')" class="flex-1 bg-slate-100 text-slate-700 text-sm font-semibold px-6 py-3 rounded-xl hover:bg-slate-200">כרטיסיות</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center">
+                    <span class="text-slate-400 text-[10px] font-bold uppercase block">שאלות במאגר</span>
+                    <h3 id="stat-q-count" class="text-3xl font-extrabold text-indigo-600 mt-1">30</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center">
+                    <span class="text-slate-400 text-[10px] font-bold uppercase block">כרטיסיות שינון</span>
+                    <h3 id="stat-fc-count" class="text-3xl font-extrabold text-indigo-600 mt-1">15</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center">
+                    <span class="text-slate-400 text-[10px] font-bold uppercase block">ציון בחינה אחרון</span>
+                    <h3 id="stat-last-score" class="text-3xl font-extrabold text-emerald-500 mt-1">0%</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center relative overflow-hidden">
+                    <span class="text-slate-400 text-[10px] font-bold uppercase block">כרטיסיות שנלמדו</span>
+                    <h3 id="stat-mastered" class="text-3xl font-extrabold text-amber-500 mt-1">0</h3>
+                    <button onclick="resetStats()" class="absolute top-2 left-2 text-slate-300 hover:text-rose-500"><i class="fa-solid fa-rotate-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-file-lines text-indigo-500 text-lg"></i>
+                    <h3 class="text-lg font-bold text-slate-800">הזנת סיכומים אישיים</h3>
+                </div>
+                <textarea id="personal-notes" class="w-full p-4 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/20 bg-slate-50 min-h-[200px]" placeholder="ניתן לשמור כאן הערות אישיות. הן יישמרו אוטומטית בדפדפן שלך..."></textarea>
+                <div class="flex justify-end">
+                    <button onclick="saveNotes()" class="bg-indigo-50 text-indigo-700 text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-indigo-100">שמור סיכומים</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== מבחנים ==================== -->
+        <section id="pane-quiz" class="tab-pane hidden space-y-6">
+            <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div class="flex bg-slate-100 p-1 rounded-xl w-full md:w-auto">
+                    <button onclick="setQuizMode('practice')" id="btn-mode-practice" class="flex-1 px-4 py-2 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-sm">מצב תרגול</button>
+                    <button onclick="setQuizMode('exam')" id="btn-mode-exam" class="flex-1 px-4 py-2 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800">מצב בחינה</button>
+                </div>
+                <select id="category-filter" onchange="filterQuestions()" class="w-full md:w-64 p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/20">
+                    <option value="all">כל הנושאים</option>
+                    <option value="נשימה">מערכת הנשימה</option>
+                    <option value="כליות ודימות">כליות ודימות</option>
+                    <option value="מטבולי">מחלות מטבוליות</option>
+                    <option value="צהבת">צהבת פתולוגית</option>
+                    <option value="פגות">פגות ועיכול</option>
+                </select>
+            </div>
+
+            <div id="quiz-container" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div class="lg:col-span-3 bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between min-h-[400px]">
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-center">
+                            <span id="q-category" class="px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-lg uppercase">נושא</span>
+                            <span id="q-progress" class="text-xs text-slate-400 font-bold">שאלה 1 / 30</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full"><div id="q-progress-bar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div></div>
+                        <h3 id="q-text" class="text-xl font-extrabold text-slate-800">טוען שאלה...</h3>
+                        <div id="q-options" class="space-y-3"></div>
+                        <div id="q-explanation" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700"><span class="font-bold text-indigo-600">הסבר:</span> <span id="q-explanation-text">...</span></div>
+                    </div>
+                    <div class="flex justify-between items-center pt-6 border-t border-slate-100 mt-6">
+                        <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2 border border-slate-200 text-slate-600 text-sm font-semibold rounded-xl hover:bg-slate-50">שאלה קודמת</button>
+                        <div class="flex gap-2">
+                            <button onclick="submitExam()" id="btn-submit-exam" class="hidden bg-emerald-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-emerald-600 shadow-sm">הגש מבחן סופי</button>
+                            <button onclick="nextQuestion()" id="btn-next" class="bg-indigo-600 text-white font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-indigo-700 shadow-sm">הבא</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <h4 class="font-bold text-slate-800 text-sm">מפת שאלות</h4>
+                    <div id="q-navigator" class="grid grid-cols-5 gap-2 max-h-[300px] overflow-y-auto pr-2"></div>
+                </div>
+            </div>
+
+            <div id="exam-results" class="hidden bg-white p-8 rounded-2xl border border-slate-100 shadow-sm space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-4"><i class="fa-solid fa-flag-checkered"></i></div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">המבחן הסתיים!</h2>
+                    <h1 id="final-score" class="text-5xl font-black text-indigo-600 py-4">100%</h1>
+                </div>
+                <div class="border-t border-slate-100 pt-6 space-y-4">
+                    <h3 class="font-bold text-slate-800">פירוט שגיאות והסברים:</h3>
+                    <div id="mistakes-list" class="space-y-4"></div>
+                </div>
+                <div class="flex justify-center pt-4">
+                    <button onclick="resetQuiz()" class="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-indigo-700">התחל מבחן מחדש</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== כרטיסיות ==================== -->
+        <section id="pane-flashcards" class="tab-pane hidden space-y-8">
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-center">
+                <h3 class="font-bold text-slate-800">אימון זיכרון אקטיבי</h3>
+                <div class="flex items-center gap-4 text-sm font-bold">
+                    <span class="text-emerald-500"><i class="fa-solid fa-check mr-1"></i> ידעתי: <span id="fc-knew-count">0</span></span>
+                    <span class="text-rose-500"><i class="fa-solid fa-xmark mr-1"></i> לא ידעתי: <span id="fc-dont-count">0</span></span>
+                </div>
+            </div>
+            <div class="max-w-md mx-auto space-y-6">
+                <div class="perspective-1000 w-full h-72 cursor-pointer" onclick="flipCard()">
+                    <div id="fc-inner" class="relative w-full h-full transform-style-3d duration-500 ease-in-out transition-transform">
+                        <div class="absolute w-full h-full bg-white border border-slate-200 rounded-2xl p-8 flex flex-col justify-center items-center text-center shadow-sm backface-hidden">
+                            <span id="fc-cat-front" class="absolute top-4 right-4 text-[10px] font-bold text-indigo-400 bg-indigo-50 px-2 py-1 rounded">נושא</span>
+                            <h3 id="fc-front" class="text-xl font-extrabold text-slate-800">טוען כרטיסייה...</h3>
+                            <span class="absolute bottom-4 text-xs text-slate-400"><i class="fa-solid fa-hand-pointer ml-1"></i> לחץ כדי להפוך</span>
+                        </div>
+                        <div class="absolute w-full h-full bg-indigo-50 border border-indigo-100 rounded-2xl p-8 flex flex-col justify-center items-center text-center shadow-sm backface-hidden rotate-y-180">
+                            <span id="fc-cat-back" class="absolute top-4 right-4 text-[10px] font-bold text-emerald-500 bg-emerald-50 px-2 py-1 rounded">תשובה</span>
+                            <p id="fc-back" class="text-sm md:text-base font-semibold text-slate-700 overflow-y-auto max-h-48">...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-3 justify-center">
+                    <button onclick="markFlashcard(false)" class="flex-1 bg-white border border-rose-200 text-rose-500 font-bold py-3 rounded-xl hover:bg-rose-50">לא ידעתי</button>
+                    <button onclick="markFlashcard(true)" class="flex-1 bg-white border border-emerald-200 text-emerald-500 font-bold py-3 rounded-xl hover:bg-emerald-50">ידעתי</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- התראות צפות -->
+    <div id="toast" class="fixed top-20 right-4 z-50 transform translate-x-[150%] opacity-0 transition-all duration-300 bg-white border-r-4 border-indigo-500 p-4 rounded-xl shadow-lg text-sm font-bold text-slate-700 min-w-[200px]">
+        <span id="toast-msg">הודעה</span>
+    </div>
+
+    <script>
+        // Data Base - שאלות מורחבות מהסיכומים
+        const DB_QUESTIONS = [
+            // --- נשימה ו-PPHN ---
+            { id: 1, category: "נשימה", q: "כיצד מוגדרת אפניאה (Apnea) ביילוד פג?", opts: ["הפסקת נשימה ל-10 שניות.", "הפסקת נשימה למשך 20 שניות, או פחות עם כיחלון, חיוורון או ברדיקרדיה.", "האטה בקצב הלב בלבד.", "מצב עקב חוסר בסורפקטנט בלבד."], ans: 1, exp: "מוגדרת כהפסקת נשימה ל-20 שניות, או פחות אם נלווים שינויים סיסטמיים." },
+            { id: 2, category: "נשימה", q: "מהו הקריטריון לאבחנת PPHN (יתר לחץ דם ריאתי) בסטורציה?", opts: ["הבדל של >5-10% בין יד ימין (פרה-דוקטלי) לרגליים.", "סטורציה אחידה נמוכה מ-85%.", "הבדל בין יד ימין ויד שמאל.", "רק אקו לב יכול לתת חשד ראשוני."], ans: 0, exp: "הפרש בסטורציה מעיד על שנט מימין לשמאל דרך הדוקטוס." },
+            { id: 3, category: "נשימה", q: "מתי מתפתחת אצל הפג קואורדינציית מציצה-בליעה-נשימה?", opts: ["שבוע 28", "שבוע 34", "שבוע 40", "מיד בלידה"], ans: 1, exp: "היכולת לאכול פומית בצורה בטוחה דורשת בשלות נוירולוגית המגיעה סביב שבוע 34." },
+            { id: 4, category: "נשימה", q: "מה היתרון בהנשמה תלוית-נפח (Volume Guarantee) בפגים?", opts: ["אין יתרון לעומת לחץ.", "מורידה אוטומטית לחץ כשההיענות משתפרת, מפחיתה IVH ו-BPD.", "חוסכת סורפקטנט.", "מעלה את הלחץ תמיד."], ans: 1, exp: "שומרת על נפחי ריאה יציבים ומגנה על הריאות והמוח מפני לחצי יתר." },
+            { id: 5, category: "נשימה", q: "איזה טיפול תרופתי מהווה את טיפול הבחירה לאפניאה של הפג?", opts: ["אקמול (Paracetamol)", "קפאין ציטראט (Caffeine Citrate)", "איבופרופן (Ibuprofen)", "סורפקטנט דרך הפה"], ans: 1, exp: "לפי סיכום מערכת הנשימה, קפאין ציטראט ניתן לפגים הסובלים מאפניאה על מנת לעורר את מרכז הנשימה במוח." },
+            { id: 6, category: "נשימה", q: "מהי ההגדרה המקובלת ל-BPD (Bronchopulmonary Dysplasia) בקרב פגים?", opts: ["דלקת ריאות חריפה ביממה הראשונה לחיים.", "תלות בחמצן מעבר לגיל 28 יום או 36 שבועות גיל מתוקן.", "חזה אוויר (Pneumothorax) שדורש נקז.", "היעדר סורפקטנט מולד לחלוטין."], ans: 1, exp: "BPD, או מחלת ריאות כרונית של הפג, מוגדרת קלינית כצורך והזדקקות לתמיכת חמצן מעבר ל-28 יום או עד לשבוע 36 מתוקן." },
+            { id: 7, category: "נשימה", q: "מהו המנגנון הפתופיזיולוגי המרכזי במחלת הקרומים ההיאלינים (RDS)?", opts: ["זיהום ויראלי נרכש.", "שאיפת מקוניום סמיך בזמן הלידה.", "חוסר בסורפקטנט הגורם לקריסה (תמט) של הנאדיות.", "קרע של הסרעפת בשלב העוברי."], ans: 2, exp: "RDS מאופיין בחוסר בסורפקטנט בריאות לא בשלות של פגים, מה שמוביל למתח פנים גבוה בנאדיות וקריסתן (אטלקטזיס)." },
+            
+            // --- מטבולי ---
+            { id: 8, category: "מטבולי", q: "מהו הצעד החשוב הראשון (Action Plan) בדרדור פתאומי וחשד ל-IEM?", opts: ["המשך הזנה פומית תכופה.", "המתנה לתשובות גנטיות.", "הפסקת הזנה פומית ומתן עירוי דקסטרוז בריכוז גבוה.", "מתן אנטיביוטיקה בלבד."], ans: 2, exp: "הפסקת הזנה מונעת הצטברות רעלנים, ודקסטרוז מונע פירוק עצמי (קטבוליזם)." },
+            { id: 9, category: "מטבולי", q: "איזה פאנל בסיסי יש לקחת מיידית בחשד למחלה מטבולית?", opts: ["סוג דם בלבד.", "לקטט, אמוניה, גלוקוז, ספירת דם ושתן לקטונים.", "רק בדיקות גנטיות.", "תפקודי כבד בלבד."], ans: 1, exp: "פאנל חירום חייב לכלול מדדים אלו. במיוחד שתן לקטונים, שאינו תקין ביילוד." },
+            { id: 10, category: "מטבולי", q: "לאחר לקיחת הפאנל הבסיסי בחשד ל-IEM, אילו 'בדיקות מיוחדות' (Specialty labs) יש לשלוח למעבדה?", opts: ["רמות ברזל, B12 ופולאט.", "חומצות אמינו בדם, חומצות אורגניות בשתן, ופרופיל אציל-קרניטין.", "בדיקת חומרים רדיואקטיביים.", "ספירת טסיות בלבד."], ans: 1, exp: "בדיקות אלו מאבחנות במדויק אילו מסלולים מטבוליים פגועים ואילו חומצות מצטברות בדם ובשתן." },
+            
+            // --- כליות ודימות ---
+            { id: 11, category: "כליות ודימות", q: "איך מוגדרת פגיעה כלייתית חריפה (AKI) בדרגה 2 בילוד?", opts: ["עליית קריאטינין פי 1.5 מהבסיס.", "עליית קריאטינין פי 2.0-2.9 מהבסיס.", "עלייה מעל 2.5 מ\"ג/ד\"ל.", "אנוריה 6 שעות."], ans: 1, exp: "קריטריוני AKI קובעים כי דרגה 2 היא עלייה פי 2.0 עד 2.9 מהבייסליין." },
+            { id: 12, category: "כליות ודימות", q: "מהי המשמעות של Posterior Urethral Valve (PUV) בבנים?", opts: ["חולף ספונטנית.", "מום חסימתי המחייב ניתוח, כ-70% יגיעו לאי-ספיקת כליות סופנית.", "מום שאפשר לדחות את הטיפול בו לשנים.", "מופיע רק בבנות."], ans: 1, exp: "זהו מצב חירום ניתוחי ביילוד, אך לפרוגנוזה כליתית ארוכת טווח קשה." },
+            { id: 13, category: "כליות ודימות", q: "למי מיועד ניטור מוחי רציף ב-CFM (aEEG)?", opts: ["כל יילוד במועד.", "פג בריא בשבוע 35.", "אספיקציה קשה בלידה, חשד לפרכוסים, ופגים מתחת שבוע 28.", "ילוד עם הידרונפרוזיס."], ans: 2, exp: "CFM מיועד לניטור תמונת רקע ופרכוסים בפגים קיצוניים וילודים באספיקציה." },
+            { id: 14, category: "כליות ודימות", q: "הידרונפרוזיס עוברי (הרחבת אגן הכליה) - מה נכון?", opts: ["1-2 מכל 100 הריונות, נפוץ בבנים פי 2.", "נדיר לחלוטין.", "מופיע תמיד רק בכליה אחת.", "לא קשור לחסימה כלל."], ans: 0, exp: "תופעה שכיחה יחסית הקשורה לרוב לחסימה או ריפלוקס." },
+            { id: 15, category: "כליות ודימות", q: "בחיבור יילוד לניטור מוחי (CFM), מהי מטרת השימוש במשחת Nuprep?", opts: ["אלחוש מקומי להפחתת כאב.", "להדביק את האלקטרודה בצורה קבועה לעור.", "לנקות את העור בצורה יסודית כדי לשפר את המוליכות החשמלית.", "לספק אנטיביוטיקה מקומית נגד זיהומים."], ans: 2, exp: "Nuprep היא משחה ייעודית (cleaning paste) המשמשת להכנת העור ושיפור המוליכות כדי לקבל רישום גלי מוח נקי." },
+            { id: 16, category: "כליות ודימות", q: "כיצד מוגדרת פגיעה מוחית מסוג PVL מדרגה 1 לפי קובץ הדימות?", opts: ["אקוגניות קלה שחולפת תוך פחות מ-24 שעות.", "אזורים אקוגניים פרי-חדריים מוגברים הנשארים מעבר לשבוע ימים ואינם חולפים כרגיל.", "ציסטות גדולות סביב החדרים.", "דימום תוך חדרי פעיל."], ans: 1, exp: "בשונה מ'הילה פרי חדרית אקוגנית תקינה' שחולפת מהר, ב-PVL דרגה 1 האקוגניות נשארת ליותר משבוע." },
+            { id: 17, category: "כליות ודימות", q: "כיצד מוגדרת פגיעה מוחית מסוג PVL בדרגה 4 (הקשה ביותר)?", opts: ["אקוגניות בלבד.", "ציסטות קטנות בודדות.", "ציסטות נרחבות סביב החדרים בלבד.", "אזורים אקוגניים מרובים בחומר הלבן שהופכים לציסטות תת-קורטיקליות נרחבות."], ans: 3, exp: "זו הדרגה החמורה ביותר של PVL, המערבת את החומר הלבן באופן נרחב." },
+            { id: 18, category: "כליות ודימות", q: "כיצד מוגדרת פגיעה כלייתית חריפה (AKI) בשלב 1 (Stage 1)?", opts: ["עליית SCr (קריאטינין) של 0.3 מ\"ג/ד\"ל או פי 1.5-1.9 מערך הבסיס.", "עלייה פי 3 מערך הבסיס.", "אי מתן שתן ל-24 שעות.", "ערך קריאטינין של 2.5 תמיד."], ans: 0, exp: "זהו השלב הראשון והמתון ביותר של AKI המעיד על תחילת פגיעה כלייתית." },
+
+            // --- צהבת ---
+            { id: 19, category: "צהבת", q: "כיצד פועלת פוטותרפיה להורדת בילירובין?", opts: ["קשירת האור לבילירובין בטחול.", "פוטו-איזומריזציה ההופכת בילירובין בלתי ישיר ללומירבין מסיס במים.", "עידוד גלוקורוניל-טרנספראז.", "יצירת חום מוגבר."], ans: 1, exp: "האור משנה את מבנה המולקולה כך שתופרש בשתן/מרה ללא עיבוד כבדי." },
+            { id: 20, category: "צהבת", q: "מה נחשב לסימן של 'צהבת פתולוגית'?", opts: ["צהבת ביום שלישי.", "צהבת המופיעה ב-24 שעות הראשונות, או עלייה בקצב של מעל 5 מ\"ג/ד\"ל ליממה.", "בילירובין בלתי ישיר נמוך.", "צהבת שחולפת מהר."], ans: 1, exp: "הופעה מוקדמת או עלייה מהירה מחשידה לפתולוגיה המחייבת בירור." },
+            { id: 21, category: "צהבת", q: "מהו קצב הירידה המצופה של בילירובין תחת טיפול אופטימלי בפוטותרפיה?", opts: ["0.1 מ\"ג/ד\"ל בשבוע.", "10 מ\"ג/ד\"ל בשעה.", "ירידה של 0.5 עד 1 מ\"ג/ד\"ל בשעה (או 30-40% ביממה).", "אין ירידה ביממה הראשונה."], ans: 2, exp: "פוטותרפיה יעילה אמורה להביא לירידה משמעותית בקצב זה, מה שמעיד על הצלחת הטיפול." },
+            { id: 22, category: "צהבת", q: "מה חשוב לבדוק ולעקוב לאחר סיום טיפול פוטותרפיה?", opts: ["בדיקת עיניים בלבד.", "מעקב אחר תופעת 'ריבאונד' (Rebound) - קפיצה חוזרת של רמות הבילירובין בדם.", "שקילה יומית בלבד.", "אין צורך לעקוב אם התינוק נראה לא צהוב."], ans: 1, exp: "בגלל שבילירובין יכול לחזור ולעלות מרקמות השומן לדם לאחר הפסקת הטיפול, חייבים לבדוק שלא היה Rebound משמעותי." },
+
+            // --- פגות ועיכול ---
+            { id: 23, category: "פגות", q: "מדוע פגים מאוחרים (שבועות 34-36) הם בסיכון מיוחד?", opts: ["נתפסים בטעות כבשלים, אך סובלים מבעיות נשימה וקשיי האכלה עם אשפוזים חוזרים.", "בגלל מומים קרדיאליים חמורים.", "לא יונקים עד גיל חודש.", "משקלם תמיד נמוך מ-1 ק\"ג."], ans: 0, exp: "הם נראים \"בשלים\" אך המערכות אינן בשלות ולכן סובלים מיותר סיבוכים ואשפוזים חוזרים." },
+            { id: 24, category: "פגות", q: "עד איזה גיל מוח התינוק ממשיך לגדול משמעותית (ל-80% מנפח בוגר)?", opts: ["שבוע 40", "גיל חצי שנה", "גיל שנתיים", "גיל 18"], ans: 2, exp: "ולכן סביבה תומכת התפתחות בפגייה ובבית היא קריטית לפחות בשנתיים אלו." },
+            { id: 25, category: "פגות", q: "כיצד מוגדרת פגות קיצונית לפי משקל לידה (Extremely Low Birth Weight - ELBW)?", opts: ["משקל מתחת ל-2500 גרם.", "משקל מתחת ל-1500 גרם.", "משקל לידה הנמוך מ-1000 גרם.", "משקל לידה הנמוך מ-500 גרם בלבד."], ans: 2, exp: "ELBW מוגדר רשמית כיילוד במשקל נמוך מ-1000 גרם, מה שמהווה אתגר טיפולי עצום בפגייה." },
+            { id: 26, category: "פגות", q: "מה המשמעות של המונח SGA (Small for Gestational Age)?", opts: ["גדילת יתר תוך רחמית.", "פג שנולד לפני שבוע 28.", "פיגור בגדילה תוך רחמית - משקל הלידה נמצא מתחת לאחוזון ה-10 לגיל העוברי.", "תינוק בעל משקל תקין לחלוטין (AGA)."], ans: 2, exp: "SGA מתאר עובר/יילוד שלא מימש את פוטנציאל הגדילה שלו ברחם, לעיתים עקב אי ספיקת שלייה." },
+            { id: 27, category: "פגות", q: "מתי מומלץ לבצע בדיקת עיניים ראשונה לגילוי ROP (רטינופתיה של הפגות) בפגים קיצוניים?", opts: ["מיד בחדר לידה.", "בגיל מתוקן של 31 שבועות.", "בגיל שנה מתוקן בלבד.", "לפני השחרור מהפגייה ללא קשר לשבוע ההריון."], ans: 1, exp: "לפי המצגת 'פגות קיצונית', המעקב הקליני ל-ROP מתחיל בגיל מתוקן של 31 שבועות." },
+            { id: 28, category: "פגות", q: "לאיזו תת-קבוצה שייכים פגים שנולדו בין השבועות 28+0 ל-31+6?", opts: ["פגות מאוחרת (Late Preterm).", "פגות קיצונית (Extreme).", "פגות מוקדמת מאוד (Very preterm).", "פגות בינונית (Moderate)."], ans: 2, exp: "החלוקה המקובלת מגדירה שבועות אלו כ'פגות מוקדמת מאוד'." },
+            { id: 29, category: "פגות", q: "מאיזה שבוע לחיי העובר הוא מסוגל להתחיל לבלוע מי שפיר במערכת העיכול?", opts: ["משבוע 24.", "משבוע 30.", "משבוע 12 לחיי העובר.", "רק לאחר הלידה."], ans: 2, exp: "לפי סיכום 'מערכת העיכול', יכולת הבליעה של העובר מתפתחת בשלב מוקדם מאוד - כבר משבוע 12." },
+            { id: 30, category: "פגות", q: "היכן ממוקם לרוב בקע סרעפתי (Diaphragmatic Hernia) מולד ומה ההשלכה המיידית שלו?", opts: ["בצד ימין, גורם לבעיות עיכול קלות.", "בצד שמאל לרוב, גורם לפריצת איברי בטן לבית החזה ולפגיעה קשה בהתפתחות הריאה (היפופלזיה).", "במרכז הסרעפת, גורם לאפניאה פשוטה.", "אין לו שום קשר לריאות."], ans: 1, exp: "בקע סרעפתי קורה לרוב משמאל, איברי הבטן תופסים מקום בבית החזה ומונעים מהריאה להתפתח." }, { 
+        id: 31, 
+        category: "נשימה", 
+        q: "מהו הגורם העיקרי להופעת TTN (Transient Tachypnea of the Newborn)?", 
+        opts: [
+            "חוסר בסורפקטנט עקב פגות קיצונית.", 
+            "עיכוב בספיגת נוזל הריאה העוברי לאחר הלידה.", 
+            "שאיפת מקוניום סמיך לריאות.", 
+            "זיהום חיידקי חריף בריאות (Pneumonia)."
+        ], 
+        ans: 1, 
+        exp: "TTN נגרמת לרוב עקב עיכוב בספיגת הנוזל הריאתי העוברי, תופעה הנפוצה במיוחד לאחר ניתוח קיסרי ללא תהליך לידה פעיל שבו נסחטות הריאות." 
+    },
+    { 
+        id: 32, 
+        category: "נשימה", 
+        q: "באילו יילודים שכיחה יותר הופעת תסמונת שאיפת מקוניום (MAS)?", 
+        opts: [
+            "פגים שנולדו לפני שבוע 28 בלבד.", 
+            "יילודים במועד (Term) ויילודים פוסט-טרם (Post-term).", 
+            "תינוקות שנולדו בניתוח קיסרי אלקטיבי בלבד.", 
+            "תאומים זהים בלבד."
+        ], 
+        ans: 1, 
+        exp: "שאיפת מקוניום אופיינית בעיקר לתינוקות במועד או פוסט-טרם, אשר מבשילים מספיק כדי לתת צואה, ולעיתים עוברים סטרס הגורם להפרשת המקוניום למי השפיר." 
+    },
+    { 
+        id: 33, 
+        category: "נשימה", 
+        q: "איזה ממצא קליני עלול להחשיד באופן מיידי להיווצרות חזה אוויר (Pneumothorax) ביילוד מונשם?", 
+        opts: [
+            "החמרה פתאומית בנשימה, ירידה בסטורציה, כניסת אוויר מופחתת בצד אחד והסטה של קולות הלב.", 
+            "הופעה פתאומית של צהבת עורית קשה והחזר ורידי איטי.", 
+            "ירידה הדרגתית בתפוקת השתן לאורך מספר ימים.", 
+            "עלייה דרסטית בלחץ הדם והופעת פרכוסים מוטוריים."
+        ], 
+        ans: 0, 
+        exp: "חזה אוויר (פנאומטורקס) גורם לקריסת הריאה באותו צד, מה שמתבטא בירידה בכניסת האוויר, הסטה של המדיאסטינום (וקולות הלב) לצד הנגדי, והידרדרות נשימתית חדה." 
+    },
+    { 
+        id: 34, 
+        category: "פגות ועיכול", 
+        q: "מה נכון לגבי מום של חוסר פי טבעת (Imperforate Anus)?", 
+        opts: [
+            "מופיע תמיד כמום בודד ללא בעיות במערכות אחרות.", 
+            "בכ-10% מהמקרים ישנם גם מומי לב נלווים כמו VSD או Tetralogy of Fallot.", 
+            "דורש תמיד השתלת כבד במקביל.", 
+            "ניתן לאבחון רק לאחר חצי שנה של הזנה."
+        ], 
+        ans: 1, 
+        exp: "לפי סיכום 'מומים במערכת העיכול', במומים כמו Imperforate Anus, בכ-10% מהמקרים יהיו מומים קרדיאליים נלווים ולכן יש לחפש ולבדוק זאת." 
+    },
+    { 
+        id: 35, 
+        category: "מטבולי", 
+        q: "אם שני ההורים נשאים בריאים למחלה אוטוזומלית רצסיבית (כמו חלק מהמחלות המטבוליות), מה הסיכוי של כל ילד לחלות במחלה?", 
+        opts: [
+            "0% סיכוי (הם רק נשאים).", 
+            "25% סיכוי לחלות.", 
+            "50% סיכוי לחלות.", 
+            "100% סיכוי לחלות."
+        ], 
+        ans: 1, 
+        exp: "בתורשה אוטוזומלית רצסיבית, כאשר שני ההורים נשאים, יש סיכוי של 25% שהילד יירש את שני העותקים הפגומים ויחלה, 50% שיהיה נשא בריא, ו-25% שיהיה בריא לחלוטין (לא נשא)." 
+    },
+    { 
+        id: 36, 
+        category: "כליות ודימות", 
+        q: "באילו סוגי אלקטרודות נהוג להשתמש בעת חיבור יילוד למכשיר ניטור מוחי (CFM)?", 
+        opts: [
+            "אלקטרודות זהב בלבד.", 
+            "אלקטרודות כסף, הידרוג'ל או אלקטרודות מחט עדינה.", 
+            "מדבקות א.ק.ג (ECG) סטנדרטיות בלבד.", 
+            "אלקטרודות מבוססות פלסטיק מוליך המודבקות בדבק ביולוגי."
+        ], 
+        ans: 1, 
+        exp: "על פי מצגת הדימות ו-CFM, משתמשים לרוב באלקטרודות כסף, הידרוג'ל או אלקטרודות מחט, בשילוב משחת הניקוי Nuprep לשיפור המוליכות." 
+    },
+    { 
+        id: 37, 
+        category: "כליות ודימות", 
+        q: "אילו ממצאים קליניים מאפיינים את תסמונת Prune Belly לאחר הלידה?", 
+        opts: [
+            "בטן שקועה לחלוטין ללא איברים פנימיים וראש מוגדל.", 
+            "בטן מקומטת, שלפוחית שתן מוגדלת, כליות מוגדלות ואשכים טמירים דו-צדדית (Bilateral cryptorchidism).", 
+            "היפרטרופיה של שרירי הבטן עם רמות סוכר נמוכות מאוד באופן כרוני.", 
+            "פריחה אדומה דמוית שזיף על כל הגוף שחולפת מעצמה."
+        ], 
+        ans: 1, 
+        exp: "התסמונת מאופיינת בשרירי בטן רפויים/חסרים המקנים לבטן מראה מקומט ('שזיף מיובש'), יחד עם הרחבת דרכי השתן, כליות מוגדלות (לעיתים עקב חסימה) ואשכים טמירים בבנים." 
+    },
+    { 
+        id: 38, 
+        category: "צהבת", 
+        q: "מתי נצפה לשיא (Peak) הופעת צהבת פיזיולוגית ביילוד בשל (Term)?", 
+        opts: [
+            "ביום הראשון לחיים (ב-24 שעות הראשונות).", 
+            "בימים ה-3 עד ה-5 לחיים.", 
+            "רק לאחר שבועיים מהלידה.", 
+            "מיד בלידה, עוד בחדר הלידה."
+        ], 
+        ans: 1, 
+        exp: "צהבת פיזיולוגית תקינה מגיעה לשיאה בימים ה-3 עד ה-5 לחיים ודועכת בהמשך, בניגוד לצהבת פתולוגית אשר מופיעה בצורה חריפה כבר ב-24 השעות הראשונות." 
+    },
+    { 
+        id: 39, 
+        category: "צהבת", 
+        q: "מהי החשיבות של שינויי תנוחה תכופים (Positioning) במהלך טיפול בפוטותרפיה?", 
+        opts: [
+            "כדי למנוע פצעי לחץ בקרקפת ובגב בלבד.", 
+            "כדי לאפשר חשיפה מקסימלית של כל שטחי העור לאור, ובכך לייעל את הפינוי של הבילירובין בדם.", 
+            "כדי להפחית את רמות הסוכר בדם התינוק.", 
+            "כדי למנוע הצטברות נוזלים פלאורלים בריאות התינוק."
+        ], 
+        ans: 1, 
+        exp: "פוטותרפיה יעילה רק על האזורים החשופים לאור (בהם מתבצעת הפוטו-איזומריזציה). שינויי תנוחה תכופים חושפים מקסימום שטח עור ומייעלים את הטיפול." 
+    },
+    { 
+        id: 40, 
+        category: "פגות ועיכול", 
+        q: "מהי ההגדרה המדויקת של VLBW (Very Low Birth Weight)?", 
+        opts: [
+            "משקל לידה נמוך מ-2500 גרם.", 
+            "משקל לידה נמוך מ-1500 גרם.", 
+            "משקל לידה נמוך מ-1000 גרם.", 
+            "משקל לידה מתחת לאחוזון ה-10 (SGA)."
+        ], 
+        ans: 1, 
+        exp: "ההגדרה הרשמית ל-VLBW היא תינוק שנולד במשקל של פחות מ-1500 גרם. (תינוק מתחת ל-1000 גרם יוגדר כ-ELBW)." 
+    },
+    { 
+        id: 41, 
+        category: "פגות ועיכול", 
+        q: "בהכנה ללידת פג, מדוע חיוני להפעיל את מערכת חימום החדר ועמדת הטיפול לפחות 10-15 דקות לפני הלידה?", 
+        opts: [
+            "כדי לעקר את האוויר בחדר מחיידקים רגישי-חום.", 
+            "כדי למנוע היפותרמיה, שכן פגים מתקשים מאוד בוויסות חום גופם ונוטים לאבד חום במהירות עצומה.", 
+            "כדי לעודד את נשימתו הראשונה של הפג שמגיב לשינויי חום חדים.", 
+            "כדי שהצוות הרפואי לא יסבול מקור במהלך ההחייאה."
+        ], 
+        ans: 1, 
+        exp: "פגים, ובמיוחד פגים קיצוניים, נמצאים בסיכון עצום להיפותרמיה, אשר מחמירה תחלואה ריאתית ומוחית. לכן, יש לחמם מראש את סביבת הלידה (ולעיתים אף להשתמש בעטיפת ניילון מיוחדת)." 
+    },
+    { 
+        id: 42, 
+        category: "מטבולי", 
+        q: "באילו מקרים קליניים עלינו לחשוד בסבירות גבוהה לקיומה של מחלה מטבולית (IEM) ביילוד?", 
+        opts: [
+            "כאשר יילוד בריא מפתח צהבת קלה ביום השלישי לחייו.", 
+            "כאשר יש הידרדרות פתאומית ובלתי מוסברת, אוסף תסמינים שלא מסתדר יחד, ומחלה סוערת (Fulminant) ללא גורם זיהומי ברור.", 
+            "בכל יילוד שנולד לפני שבוע 34.", 
+            "רק כאשר קיימים מומים פיזיים חיצוניים בולטים ואסימטריים."
+        ], 
+        ans: 1, 
+        exp: "התסמינים של מחלות מטבוליות לרוב אינם ספציפיים והתינוקות נראים תקינים בלידה. החשד מתעורר בעת הידרדרות פתאומית ובלתי מוסברת (לרוב לאחר שעות/ימים של הזנה פומית)." 
+    },
+    { 
+        id: 43, 
+        category: "פגות ועיכול", 
+        q: "מה מכל הבאים *אינו* נחשב לקריטריון הכרחי לשחרור של פג מאוחר מבית החולים?", 
+        opts: [
+            "יציבות ברמת הסוכר בדם (גלוקוז) וחום הגוף.", 
+            "אכילה מספקת התומכת בגדילה ועלייה במשקל.", 
+            "השלמת כל סדרת החיסונים לשנת החיים הראשונה.", 
+            "יציבות ברמות הבילירובין בדם או מגמת ירידה ברורה."
+        ], 
+        ans: 2, 
+        exp: "פגים מאוחרים משוחררים לאחר שמוכיחים יציבות במדדי חום, סוכר, צהבת, ויכולת אכילה תקינה. חיסוני שנת החיים הראשונה (כמו מחומשת) ניתנים בקהילה בטיפת חלב, ולא כתנאי שחרור." 
+    },
+    { 
+        id: 44, 
+        category: "נשימה", 
+        q: "מהי מטרת מתן טיפול ב-iNO (חנקן חד-חמצני בשאיפה) ביילודים עם תסמונת PPHN?", 
+        opts: [
+            "כיווץ כלי הדם במוח כדי למנוע דימום תוך-חדרי (IVH).", 
+            "הרחבת כלי הדם הריאתיים (Pulmonary vasodilation) להורדת הלחץ הריאתי ולשיפור החמצון.", 
+            "השמדת חיידקים העמידים לאנטיביוטיקה בריאות.", 
+            "הורדת חום גופו של הילוד למטרת הגנה מוחית."
+        ], 
+        ans: 1, 
+        exp: "iNO הוא גז הניתן במכונת ההנשמה ופועל כמרחיב כלי דם (Vasodilator) סלקטיבי ומהיר בריאות, ובכך מוריד את הלחץ הריאתי ומתקן את השנט שמאפיין PPHN." 
+    },
+    { 
+        id: 45, 
+        category: "כליות ודימות", 
+        q: "פגיעת PVL (Periventricular Leukomalacia) אופיינית לפגים ומהווה נזק איסכמי המערב בעיקר את:", 
+        opts: [
+            "קליפת המוח העליונה (Cortex).", 
+            "החומר הלבן סביב חדרי המוח, אשר רגיש ופגיע במיוחד לאירועי איסכמיה.", 
+            "שרירי הלב והמסתמים העליונים.", 
+            "אזור גזע המוח והמוחון בלבד."
+        ], 
+        ans: 1, 
+        exp: "PVL היא פגיעה איסכמית-נקרוטית של החומר הלבן (Leukomalacia) הנמצא מסביב לחדרי המוח (Periventricular). פגיעה זו מעלה מאוד את הסיכון לשיתוק מוחין (CP) כיוון שמשם עוברות מסילות מוטוריות מרכזיות." 
+    },
+    { 
+        id: 46, 
+        category: "פגות ועיכול", 
+        q: "מהו אורכו המשוער של הושט בתינוק בשל (Term)?", 
+        opts: [
+            "כ-5 ס\"מ.", 
+            "כ-10 ס\"מ.", 
+            "כ-25 ס\"מ.", 
+            "כ-40 ס\"מ."
+        ], 
+        ans: 1, 
+        exp: "על פי סיכום מערכת העיכול, בתינוק במועד אורך הושט הוא כ-10 ס\"מ בלבד (בהשוואה לכ-25 ס\"מ במבוגר). חשוב לדעת זאת בהחדרת זונדה." 
+    },
+    { 
+        id: 47, 
+        category: "כליות ודימות", 
+        q: "מהו המעקב או הטיפול הרפואי העיקרי הנדרש עבור יילוד עם אבחנה של הידרונפרוזיס (Hydronephrosis)?", 
+        opts: [
+            "מעקב הדמייתי (US) אחר דינמיקת ההרחבה ושלילה/מניעה של התפתחות זיהומים בדרכי השתן (UTI).", 
+            "ניתוח כריתת כליה מיידית בכל מקרה ומקרה.", 
+            "דיאליזה יומית החל מהשבוע הראשון לחיים.", 
+            "מתן אנטיביוטיקה נגד פטריות מניעתית למשך שנה."
+        ], 
+        ans: 0, 
+        exp: "מעקב הידרונפרוזיס כולל מעקב סונוגרפי אחר ההרחבה של אגן הכליה והשגחה הדוקה למניעת דלקות שתן (UTI), שלעיתים מחייבות מתן טיפול אנטיביוטי מונע." 
+    },
+    { 
+        id: 48, 
+        category: "מטבולי", 
+        q: "מדוע מבוצעת בדיקת סקר יילודים (Newborn Screening / 'בדיקת ה-PKU') לכלל היילודים במדינת ישראל?", 
+        opts: [
+            "כדי לקבוע בוודאות את סוג הדם של התינוק להוריו.", 
+            "כדי לגלות מחלות מטבוליות סמויות לפני הופעת נזק מוחי או גופני בלתי הפיך, ולאפשר טיפול מונע ומציל חיים מוקדם ככל האפשר.", 
+            "כדי לבדוק רמות בילירובין מוקדמות לקביעת הצורך בטיפול פוטותרפיה בקהילה.", 
+            "רק כדי לייצר מאגר ארצי של נשאות גנטית אצל ההורים."
+        ], 
+        ans: 1, 
+        exp: "בדיקות סקר יילודים נועדו לזהות שורה של מחלות מטבוליות (כמו פנילקטונוריה, תת תריסיות ועוד) שבהן התערבות תזונתית או תרופתית מוקדמת יכולה למנוע פיגור שכלי וסיבוכים חמורים." 
+    },
+    { 
+        id: 49, 
+        category: "נשימה", 
+        q: "אילו גורמים מרכזיים מעלים את הסיכון להתפתחות BPD בפגים?", 
+        opts: [
+            "פגות קיצונית, הנשמה ממושכת בלחצים גבוהים וחשיפה לאחוזי חמצן גבוהים המייצרים רדיקלים חופשיים.", 
+            "לידה בניתוח קיסרי בשבוע 40 בלבד.", 
+            "הזנה אנטרלית (דרך מערכת העיכול) מוקדמת מדי.", 
+            "חשיפה ממושכת לאור של טיפול פוטותרפיה בימים הראשונים."
+        ], 
+        ans: 0, 
+        exp: "נזק ריאתי כרוני (BPD) נוצר משילוב של חוסר בשלות של הריאה של הפג, יחד עם טראומה מלחצי האוויר (Barotrauma) ממכונות ההנשמה ונזק חמצוני מחשיפה ממושכת לחמצן, היוצרים רקמה דלקתית ומצולקת." 
+    },
+    { 
+        id: 50, 
+        category: "פגות ועיכול", 
+        q: "מהי מטרת מתן חיסון ה-RSV הניתן לפגים לקראת שחרורם מהפגייה או במהלך החורף?", 
+        opts: [
+            "להגן מפני דלקת קרום המוח חיידקית.", 
+            "להעניק הגנה פסיבית כנגד וירוס ה-RSV שעלול לגרום לדלקת ריאות וברונכיוליטיס חמורה בתינוקות בסיכון.", 
+            "לרפא מיידית רקמת ריאה מצולקת של BPD קיים.", 
+            "למנוע התפתחות של צהבת פתולוגית בחודשי החורף."
+        ], 
+        ans: 1, 
+        exp: "חיסון ה-RSV (חיסון סביל הניתן מדי חודש בעונת החורף) מגן על פגים ותינוקות עם מחלות ריאה כרוניות מפני הוירוס הנפוץ והמסוכן שגורם למחלות נשימה קשות ואשפוזים חוזרים." 
+    }
+        ];
+
+        const DB_FLASHCARDS = [
+            { id: 1, cat: "נשימה", front: "הגדרת אפניאה", back: "הפסקת נשימה למשך 20 שניות, או פחות אם מלווה בברדיקרדיה, ציאנוזיס או היפוטוניה." },
+            { id: 2, cat: "מטבולי", front: "IEM - צעד ראשון?", back: "1. הפסקת הזנה פומית.\n2. דקסטרוז IV בריכוז גבוה.\n3. לקיחת פאנל מעבדה (כולל אמוניה וקטונים בשתן)." },
+            { id: 3, cat: "נשימה", front: "PPHN סטורציה", back: "הבדל של 5%-10% בסטורציה בין יד ימין (גבוהה יותר) לרגליים, מעיד על שנט מימין לשמאל." },
+            { id: 4, cat: "צהבת", front: "מנגנון פוטותרפיה", back: "פוטו-איזומריזציה: הופכת בילירובין בלתי-ישיר (רעיל) ללומירבין (מסיס במים) שמופרש ישירות." },
+            { id: 5, cat: "כליות", front: "PUV", back: "Posterior Urethral Valve - חסימה בשופכה בבנים. מצב חירום ניתוחי; כ-70% מגיעים לאי-ספיקת כליות סופנית." },
+            { id: 6, cat: "צהבת", front: "צהבת פתולוגית", back: "מופיעה ב-24 שעות ראשונות, או שיש קצב עלייה של מעל 5 מ\"ג/ד\"ל ליום." },
+            { id: 7, cat: "דימות", front: "PVL 4", back: "דרגה החמורה ביותר של פגיעה בחומר הלבן - התפתחות ציסטות תת-קורטיקליות נרחבות." },
+            { id: 8, cat: "כליות", front: "AKI דרגה 3", back: "עליית קריאטינין בנסיוב מעל 2.5, עלייה פי 3 מהבסיס, או אנוריה." },
+            { id: 9, cat: "נשימה", front: "Suck-Swallow-Breathe", back: "קואורדינציה חיונית להאכלה פומית, מתפתחת בסביבות שבוע 34." },
+            { id: 10, cat: "דימות", front: "CFM", back: "מכשיר ניטור מוחי (aEEG) רציף לזיהוי פרכוסים, בעיקר בתינוקות באספיקציה או פגים קטנים." },
+            { id: 11, cat: "פגות", front: "ELBW", back: "Extremely Low Birth Weight - יישום להגדרת פג שנולד במשקל לידה נמוך מ-1000 גרם." },
+            { id: 12, cat: "נשימה/עיכול", front: "Diaphragmatic Hernia", back: "בקע סרעפתי מולד: לרוב קורה בצד שמאל, גורם לאיברי הבטן לפלוש לבית החזה, מה שמוביל להיפופלזיה (תת-התפתחות) של הריאה." },
+            { id: 13, cat: "דימות", front: "שימוש במשחת Nuprep", back: "משחת ניקוי ייעודית המשמשת בחיבור אלקטרודות (כמו ב-CFM) לניקוי יסודי של העור ולשיפור המוליכות החשמלית." },
+            { id: 14, cat: "נשימה", front: "הגדרת BPD", back: "Bronchopulmonary Dysplasia - מחלת ריאות כרונית המאובחנת כאשר פג זקוק לתמיכת חמצן מעבר ל-28 ימי חיים או מעבר לגיל מתוקן של 36 שבועות." },
+            { id: 15, cat: "פגות", front: "SGA", back: "Small for Gestational Age - יילוד או פג שמשקל לידתו נמצא מתחת לאחוזון ה-10 המצופה לאותו שבוע הריון." }
+        ];
+
+        // State & Logic
+        let state = {
+            activeTab: 'dashboard', quizMode: 'practice', filteredQs: [...DB_QUESTIONS],
+            qIndex: 0, answers: {}, examFinished: false,
+            fcIndex: 0, fcFlipped: false, fcProgress: { knew: 0, dont: 0, masteredIds: [] }
+        };
+
+        window.onload = () => { loadData(); updateDashboard(); initQuiz(); initFlashcards(); };
+
+        function loadData() {
+            const notes = localStorage.getItem('neo_notes'); if (notes) document.getElementById('personal-notes').value = notes;
+            const fcStats = localStorage.getItem('neo_fc_stats'); if (fcStats) state.fcProgress = JSON.parse(fcStats);
+            
+            // Sync default counts
+            document.getElementById('stat-q-count').innerText = DB_QUESTIONS.length;
+            document.getElementById('stat-fc-count').innerText = DB_FLASHCARDS.length;
+        }
+        function saveNotes() { localStorage.setItem('neo_notes', document.getElementById('personal-notes').value); showToast("סיכומים נשמרו בדפדפן!"); }
+        function resetStats() { state.fcProgress = { knew:0,dont:0,masteredIds:[] }; localStorage.removeItem('neo_fc_stats'); localStorage.removeItem('neo_last_score'); updateDashboard(); initFlashcards(); showToast("הנתונים אופסו!"); }
+        
+        function switchTab(tId) {
+            document.querySelectorAll('.tab-pane').forEach(el => { el.classList.remove('block'); el.classList.add('hidden'); });
+            document.getElementById(`pane-${tId}`).classList.remove('hidden'); document.getElementById(`pane-${tId}`).classList.add('block');
+            document.querySelectorAll('.nav-tab').forEach(btn => btn.className = "nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-50");
+            document.getElementById(`tab-${tId}`).className = "nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-indigo-50 text-indigo-600";
+            document.querySelectorAll('.mobile-tab').forEach(btn => btn.className = "mobile-tab flex flex-col items-center text-slate-400 gap-1 flex-1");
+            document.getElementById(`m-tab-${tId}`).className = "mobile-tab flex flex-col items-center text-indigo-600 gap-1 flex-1";
+        }
+
+        function updateDashboard() {
+            document.getElementById('stat-mastered').innerText = state.fcProgress.masteredIds.length;
+            document.getElementById('stat-last-score').innerText = localStorage.getItem('neo_last_score') ? `${localStorage.getItem('neo_last_score')}%` : '0%';
+        }
+        function showToast(msg) {
+            const t = document.getElementById('toast'); document.getElementById('toast-msg').innerText = msg;
+            t.classList.remove('translate-x-[150%]', 'opacity-0'); t.classList.add('translate-x-0', 'opacity-100');
+            setTimeout(() => { t.classList.add('translate-x-[150%]', 'opacity-0'); t.classList.remove('translate-x-0', 'opacity-100'); }, 3000);
+        }
+
+        // Quiz Logic
+        function initQuiz() { state.qIndex = 0; state.answers = {}; state.examFinished = false; document.getElementById('exam-results').classList.add('hidden'); document.getElementById('quiz-container').classList.remove('hidden'); renderQ(); renderNav(); }
+        function setQuizMode(m) { state.quizMode = m; const p = document.getElementById('btn-mode-practice'); const e = document.getElementById('btn-mode-exam'); if(m==='practice'){ p.classList.replace('text-slate-500','text-indigo-600'); p.classList.add('bg-white','shadow-sm'); e.classList.remove('bg-white','shadow-sm','text-indigo-600'); e.classList.add('text-slate-500'); document.getElementById('btn-submit-exam').classList.add('hidden');}else{ e.classList.replace('text-slate-500','text-indigo-600'); e.classList.add('bg-white','shadow-sm'); p.classList.remove('bg-white','shadow-sm','text-indigo-600'); p.classList.add('text-slate-500'); if(!state.examFinished)document.getElementById('btn-submit-exam').classList.remove('hidden');} renderQ(); }
+        function filterQuestions() { const cat = document.getElementById('category-filter').value; state.filteredQs = cat==='all' ? [...DB_QUESTIONS] : DB_QUESTIONS.filter(q=>q.category.includes(cat)); initQuiz(); }
+        
+        function renderQ() {
+            if(state.filteredQs.length===0) return;
+            const q = state.filteredQs[state.qIndex]; const hasAns = state.answers[q.id] !== undefined;
+            document.getElementById('q-category').innerText = q.category; document.getElementById('q-progress').innerText = `${state.qIndex+1}/${state.filteredQs.length}`; document.getElementById('q-progress-bar').style.width = `${((state.qIndex+1)/state.filteredQs.length)*100}%`; document.getElementById('q-text').innerText = q.q;
+            const oDiv = document.getElementById('q-options'); oDiv.innerHTML = '';
+            q.opts.forEach((o, i) => {
+                const b = document.createElement('button'); const isSel = state.answers[q.id]===i;
+                let c = "w-full text-right p-4 rounded-xl border border-slate-200 text-sm font-semibold transition-all hover:bg-slate-50";
+                if(state.quizMode==='practice' && hasAns) { if(i===q.ans) c="w-full text-right p-4 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-700 text-sm font-bold"; else if(isSel) c="w-full text-right p-4 rounded-xl border border-rose-500 bg-rose-50 text-rose-700 text-sm font-bold"; else c+=" opacity-50"; }
+                else if(state.quizMode==='exam' && isSel) c="w-full text-right p-4 rounded-xl border-2 border-indigo-500 bg-indigo-50 text-indigo-700 text-sm font-bold";
+                b.className = c; b.innerHTML = `<span class="inline-block w-6 text-slate-400 font-bold">${["א","ב","ג","ד"][i]}</span> ${o}`;
+                if(!hasAns || state.quizMode==='exam') b.onclick = () => { state.answers[q.id] = i; renderQ(); renderNav(); };
+                oDiv.appendChild(b);
+            });
+            const exp = document.getElementById('q-explanation'); if(state.quizMode==='practice' && hasAns){ document.getElementById('q-explanation-text').innerText=q.exp; exp.classList.remove('hidden');}else exp.classList.add('hidden');
+            document.getElementById('btn-prev').style.visibility = state.qIndex===0 ? 'hidden' : 'visible';
+            document.getElementById('btn-next').innerText = state.qIndex===state.filteredQs.length-1 ? (state.quizMode==='exam'?'סיום':'התחל מחדש') : 'הבא';
+        }
+        function prevQuestion() { if(state.qIndex>0){ state.qIndex--; renderQ(); renderNav(); } }
+        function nextQuestion() { if(state.qIndex<state.filteredQs.length-1){ state.qIndex++; renderQ(); renderNav(); } else { if(state.quizMode==='exam') submitExam(); else initQuiz(); } }
+        
+        function renderNav() {
+            const nav = document.getElementById('q-navigator'); nav.innerHTML = '';
+            state.filteredQs.forEach((q,i) => {
+                const b = document.createElement('button'); let c = "h-10 rounded-lg text-sm font-bold border transition-colors ";
+                if(i===state.qIndex) c+="border-indigo-500 bg-indigo-500 text-white"; else if(state.answers[q.id]!==undefined) { if(state.quizMode==='practice') c+= state.answers[q.id]===q.ans?"border-emerald-300 bg-emerald-100 text-emerald-700":"border-rose-300 bg-rose-100 text-rose-700"; else c+="border-slate-300 bg-slate-200 text-slate-700"; } else c+="border-slate-200 bg-slate-50 text-slate-400";
+                b.className = c; b.innerText = i+1; b.onclick = ()=>{state.qIndex=i; renderQ(); renderNav();}; nav.appendChild(b);
+            });
+        }
+
+        function submitExam() {
+            state.examFinished = true; let c=0; const m=[];
+            state.filteredQs.forEach(q=>{ const a=state.answers[q.id]; if(a===q.ans) c++; else m.push({q:q.q, u:a!==undefined?q.opts[a]:"לא ענית", r:q.opts[q.ans], e:q.exp}); });
+            const s = Math.round((c/state.filteredQs.length)*100); localStorage.setItem('neo_last_score', s); updateDashboard();
+            document.getElementById('quiz-container').classList.add('hidden'); document.getElementById('btn-submit-exam').classList.add('hidden'); document.getElementById('exam-results').classList.remove('hidden'); document.getElementById('final-score').innerText = `${s}%`;
+            const mList = document.getElementById('mistakes-list'); mList.innerHTML = m.length===0 ? '<p class="text-emerald-600 font-bold">מושלם! אין שגיאות.</p>' : '';
+            m.forEach(x => { mList.innerHTML += `<div class="p-4 bg-rose-50/50 rounded-xl border border-rose-100 text-sm"><p class="font-bold text-slate-800">${x.q}</p><p class="text-rose-500 mt-2">שלך: ${x.u}</p><p class="text-emerald-600">נכון: ${x.r}</p><p class="text-slate-600 mt-2 text-xs"><b>הסבר: </b>${x.e}</p></div>`; });
+        }
+        function resetQuiz() { setQuizMode('practice'); initQuiz(); }
+
+        // Flashcards
+        function initFlashcards() { state.fcIndex=0; state.fcFlipped=false; updateFCUI(); renderFC(); }
+        function renderFC() { const f=DB_FLASHCARDS[state.fcIndex]; document.getElementById('fc-cat-front').innerText=f.cat; document.getElementById('fc-front').innerText=f.front; document.getElementById('fc-cat-back').innerText=f.cat; document.getElementById('fc-back').innerText=f.back; }
+        function flipCard() { state.fcFlipped=!state.fcFlipped; const i=document.getElementById('fc-inner'); if(state.fcFlipped) i.classList.add('rotate-y-180'); else i.classList.remove('rotate-y-180'); }
+        function markFlashcard(k) { const f=DB_FLASHCARDS[state.fcIndex]; if(k){ if(!state.fcProgress.masteredIds.includes(f.id)){state.fcProgress.masteredIds.push(f.id); state.fcProgress.knew++;} }else{ if(state.fcProgress.masteredIds.includes(f.id)){state.fcProgress.masteredIds=state.fcProgress.masteredIds.filter(id=>id!==f.id); state.fcProgress.knew--;} state.fcProgress.dont++; } localStorage.setItem('neo_fc_stats', JSON.stringify(state.fcProgress)); updateFCUI(); updateDashboard(); state.fcFlipped=false; document.getElementById('fc-inner').classList.remove('rotate-y-180'); setTimeout(()=>{ state.fcIndex=(state.fcIndex+1)%DB_FLASHCARDS.length; renderFC(); }, 200); }
+        function updateFCUI() { document.getElementById('fc-knew-count').innerText=state.fcProgress.knew; document.getElementById('fc-dont-count').innerText=state.fcProgress.dont; }
+    </script>
+</body>
+</html>
